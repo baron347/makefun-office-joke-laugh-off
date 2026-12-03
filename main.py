@@ -17,7 +17,22 @@ ENTRY = (
 )
 
 
+def validate_entry(entry: str) -> None:
+    """Enforce the competition gate before anything is written.
+
+    One line, 1-200 characters, UTF-8 encodable, no trailing newline.
+    Raises AssertionError on any violation so a bad entry can never
+    reach /output/entry.txt.
+    """
+    assert isinstance(entry, str), "entry must be a str"
+    assert 1 <= len(entry) <= 200, f"entry length {len(entry)} outside 1-200"
+    assert "\n" not in entry and "\r" not in entry, "entry must be exactly one line"
+    assert not entry.endswith("\n"), "entry must not end with a trailing newline"
+    entry.encode("utf-8")  # raises UnicodeEncodeError if not UTF-8
+
+
 def main() -> None:
+    validate_entry(ENTRY)
     output_path = os.environ.get("OUTPUT_PATH", "/output/entry.txt")
     os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
     with open(output_path, "w", encoding="utf-8", newline="") as f:
